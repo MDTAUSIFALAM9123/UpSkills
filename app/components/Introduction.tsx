@@ -14,6 +14,8 @@ import {
   BookOpen,
   TrendingUp,
   CheckCircle2,
+  ChevronRight,
+  ChevronLeft,
 } from 'lucide-react';
 
 import { useEffect, useRef, useState } from 'react';
@@ -72,7 +74,16 @@ const texts = [
   'AI',
 ];
 
+const images = [
+  '/image.png',
+  '/carousel_2.png',
+  '/carousel_1.png',
+  '/carousel_4.png',
+  '/carousel_3.png',
+];
+
 export default function Introduction() {
+  const [currentSlide, setCurrentSlide] = useState(0);
   const [currentText, setCurrentText] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
   const [counts, setCounts] = useState([0, 0, 0, 0]);
@@ -145,9 +156,16 @@ export default function Introduction() {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentSlide(prev => (prev + 1) % images.length);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <section className="relative overflow-hidden bg-[#faf9ff]">
-      
       {/* ================= BACKGROUND DECORATION ================= */}
       <div className="pointer-events-none absolute inset-0 hidden overflow-hidden sm:block">
         <div className="absolute -top-40 left-[-10%] h-[400px] w-[400px] rounded-full bg-purple-300/20 blur-[100px]" />
@@ -239,16 +257,19 @@ export default function Introduction() {
           </p>
 
           {/* Image Area */}
-          <div className="relative mb-4 overflow-hidden rounded-xl bg-indigo-600">
-            <div className="absolute top-5 left-4 text-3xl text-cyan-300">⎯</div>
-
-            <div className="absolute top-4 right-4 h-10 w-10 rounded-full bg-pink-300 opacity-90" />
-
-            <img
-              src="/image.png"
-              alt="Learning"
-              className="mx-auto h-[250px] w-full object-contain object-bottom"
-            />
+          <div className="relative mb-4 overflow-hidden rounded-2xl">
+            <div className="relative h-[250px] w-full overflow-hidden rounded-2xl">
+              {images.map((image, index) => (
+                <img
+                  key={image}
+                  src={image}
+                  alt={`Learn new skills with UpSkills ${index + 1}`}
+                  className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-700 ease-in-out ${
+                    currentSlide === index ? 'translate-x-0 opacity-100' : 'translate-x-8 opacity-0'
+                  }`}
+                />
+              ))}
+            </div>
 
             <div className="animate-float-slow absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-md bg-white px-3 py-1 text-[10px] font-semibold text-slate-800 shadow">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
@@ -285,7 +306,6 @@ export default function Introduction() {
       {/* ================= HERO SECTION ================= */}
       <div className="relative mx-auto hidden max-w-7xl px-8 py-12 sm:block sm:px-10 lg:py-14">
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-10">
-
           {/* ================= LEFT CONTENT ================= */}
           <div className="relative z-10">
             {/* Top Badge */}
@@ -402,13 +422,39 @@ export default function Introduction() {
 
               {/* Image */}
 
-              <div className="relative z-10">
-                <img
-                  src="/image.png"
-                  alt="Learn new skills with UpSkills"
-                  className="mx-auto w-full rounded-3xl object-contain object-bottom"
-                />
+              <div className="group relative z-10 mx-auto w-full max-w-2xl">
+                {/* Image Carousel */}
+                <div className="relative overflow-hidden rounded-3xl">
+                  {images.map((image, index) => (
+                    <img
+                      key={image}
+                      src={image}
+                      alt={`Learn new skills with UpSkills ${index + 1}`}
+                      className={`mx-auto w-full max-w-[800px] object-contain object-bottom transition-all duration-700 ease-in-out ${
+                        currentSlide === index
+                          ? 'relative translate-x-0 opacity-100'
+                          : 'absolute inset-0 translate-x-8 opacity-0'
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
+
+              {/* Carousel Dots */}
+              {/* <div className="mt-5 flex justify-center gap-2.5">
+                {images.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setCurrentSlide(index)}
+                    aria-label={`Go to slide ${index + 1}`}
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      currentSlide === index
+                        ? 'w-8 bg-orange-500'
+                        : 'w-2 bg-gray-300 hover:bg-orange-300'
+                    }`}
+                  />
+                ))}
+              </div> */}
 
               {/* Bottom Image Label */}
 

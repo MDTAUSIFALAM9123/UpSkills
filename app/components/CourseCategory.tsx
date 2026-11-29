@@ -94,15 +94,9 @@ export default function CourseCategory() {
   return (
     <section ref={ref} className="relative isolate overflow-hidden bg-gray-50 py-16 sm:py-24">
       <style>{`
-        @keyframes cc-rise {
-          from { opacity: 0; transform: translateY(26px) scale(.97); filter: blur(6px); }
-          to   { opacity: 1; transform: none; filter: blur(0); }
-        }
         @keyframes cc-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
         @keyframes cc-col { from { transform: scaleY(0); } to { transform: scaleY(1); } }
         @keyframes cc-drift { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(50px,30px,0) scale(1.12); } }
-        .cc-card, .cc-head { opacity: 0; }
-        .cc-in .cc-card, .cc-in .cc-head { animation: cc-rise .85s cubic-bezier(.2,.8,.2,1) forwards; }
         .cc-bar { transform-origin: left; transform: scaleX(0); }
         .cc-in .cc-bar { animation: cc-bar 1.1s cubic-bezier(.2,.8,.2,1) forwards; }
         .cc-col { transform-origin: bottom; transform: scaleY(0); }

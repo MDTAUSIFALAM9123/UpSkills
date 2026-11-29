@@ -63,23 +63,14 @@ const stats = [
   },
 ];
 
-const texts = [
-  'Data Science',
-  'Programming',
-  'Web Development',
-  'UI / UX Design',
-  'Business',
-  'Cloud Computing',
-  'Cyber Security',
-  'AI',
-];
+const texts = ['Data Science', 'UI / UX Design', 'AI', 'Programming', 'Web Development'];
 
 const images = [
+  '/carousel_4.png',
   '/image.png',
   '/carousel_2.png',
-  '/carousel_1.png',
-  '/carousel_4.png',
   '/carousel_3.png',
+  '/carousel_1.png',
 ];
 
 export default function Introduction() {
@@ -151,7 +142,7 @@ export default function Introduction() {
       }, 300);
 
       return () => clearTimeout(timeout);
-    }, 2600);
+    }, 3000);
 
     return () => clearInterval(interval);
   }, []);
@@ -159,13 +150,23 @@ export default function Introduction() {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentSlide(prev => (prev + 1) % images.length);
-    }, 5000);
+    }, 3000);
 
     return () => clearInterval(interval);
   }, []);
 
   return (
     <section className="relative overflow-hidden bg-[#faf9ff]">
+      {/* ================= ANIMATION STYLES ================= */}
+      <style>{`
+        /* active slide pe halka zoom-in */
+        @keyframes anim-slide-zoom {
+          from { transform: scale(1); }
+          to   { transform: scale(1.06); }
+        }
+        .anim-slide-zoom { animation: anim-slide-zoom 6s ease-out forwards; }
+      `}</style>
+
       {/* ================= BACKGROUND DECORATION ================= */}
       <div className="pointer-events-none absolute inset-0 hidden overflow-hidden sm:block">
         <div className="absolute -top-40 left-[-10%] h-[400px] w-[400px] rounded-full bg-purple-300/20 blur-[100px]" />
@@ -265,7 +266,9 @@ export default function Introduction() {
                   src={image}
                   alt={`Learn new skills with UpSkills ${index + 1}`}
                   className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-700 ease-in-out ${
-                    currentSlide === index ? 'translate-x-0 opacity-100' : 'translate-x-8 opacity-0'
+                    currentSlide === index
+                      ? 'anim-slide-zoom translate-x-0 opacity-100'
+                      : 'translate-x-8 opacity-0'
                   }`}
                 />
               ))}
@@ -422,7 +425,7 @@ export default function Introduction() {
 
               {/* Image */}
 
-              <div className="group relative z-10 mx-auto w-full max-w-2xl">
+              <div className="group relative z-10 mx-auto w-full max-w-3xl">
                 {/* Image Carousel */}
                 <div className="relative overflow-hidden rounded-3xl">
                   {images.map((image, index) => (
@@ -432,7 +435,7 @@ export default function Introduction() {
                       alt={`Learn new skills with UpSkills ${index + 1}`}
                       className={`mx-auto w-full max-w-[800px] object-contain object-bottom transition-all duration-700 ease-in-out ${
                         currentSlide === index
-                          ? 'relative translate-x-0 opacity-100'
+                          ? 'anim-slide-zoom relative translate-x-0 opacity-100'
                           : 'absolute inset-0 translate-x-8 opacity-0'
                       }`}
                     />

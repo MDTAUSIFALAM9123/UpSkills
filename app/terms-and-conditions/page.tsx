@@ -268,7 +268,7 @@ export default function TermsAndConditionsPage() {
       <main className="min-h-screen bg-gray-50 pb-16">
         {/* Header */}
 
-        <section className="bg-primaryColor relative overflow-hidden py-5 text-white md:py-7">
+        <section className="bg-primaryColor relative overflow-hidden border-t border-white py-5 text-white md:py-7">
           {/* Background Glow */}
           <div className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-purple-400/20 blur-3xl" />
 

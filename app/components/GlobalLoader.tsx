@@ -8,7 +8,7 @@ export default function GlobalLoader() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setLoading(false);
-    }, 2200);
+    }, 1500);
 
     return () => clearTimeout(timer);
   }, []);

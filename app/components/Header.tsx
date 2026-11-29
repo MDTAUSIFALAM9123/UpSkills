@@ -100,7 +100,7 @@ export default function Header() {
   return (
     <>
       {/* NAVBAR */}
-      <nav className="relative z-40 border-b border-gray-200 bg-white">
+      <nav className="relative z-40 border-b border-gray-100 bg-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 md:gap-4">
           {/* LEFT: Mobile hamburger + logo */}
           <div className="flex shrink-0 items-center gap-2">

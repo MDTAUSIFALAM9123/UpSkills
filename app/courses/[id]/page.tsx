@@ -147,7 +147,7 @@ export default function CourseDetailsPage() {
   const [submittingReview, setSubmittingReview] = useState(false);
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
+  const [selectedSuggestion, setSelectedSuggestion] = useState<number | null>(null);
   const fetchCourse = useCallback(async () => {
     if (!courseId) {
       setCourse(null);
@@ -774,10 +774,53 @@ export default function CourseDetailsPage() {
                       onChange={event => setReviewComment(event.target.value)}
                       placeholder="Share your experience..."
                       className="mt-4 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700 transition outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
-                      rows={4}
+                      rows={3}
                       maxLength={2000}
                     />
+                    {/* Review Suggestions */}
+                    <div className="my-2">
+                      <p className="mb-3 text-xs font-semibold text-slate-500">
+                        Quick suggestions — Click to use
+                      </p>
 
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          {
+                            label: 'Well structured',
+                            text: 'The course content is well structured and easy to understand.',
+                          },
+                          {
+                            label: 'Practical learning',
+                            text: 'I really enjoyed the practical examples and hands-on learning.',
+                          },
+                          {
+                            label: 'Skill improvement',
+                            text: 'This course helped me improve my skills and knowledge.',
+                          },
+                          {
+                            label: 'Highly recommended',
+                            text: 'Great learning experience. Highly recommended!',
+                          },
+                        ].map((suggestion, index) => (
+                          <button
+                            key={index}
+                            type="button"
+                            onClick={() => {
+                              setReviewComment(suggestion.text);
+                              setSelectedSuggestion(index);
+                            }}
+                            className={`rounded-full border px-3 py-2 text-xs font-medium transition-all duration-200 active:scale-95 ${
+                              selectedSuggestion === index
+                                ? 'border-violet-700 bg-violet-700 text-white shadow-md shadow-violet-200'
+                                : 'border-violet-200 bg-white text-violet-700 hover:border-violet-400 hover:bg-violet-100'
+                            }`}
+                          >
+                            {selectedSuggestion === index ? '✓ ' : '+ '}
+                            {suggestion.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                     <button
                       type="button"
                       onClick={handleSubmitReview}

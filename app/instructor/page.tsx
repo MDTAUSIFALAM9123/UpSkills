@@ -300,7 +300,13 @@ export default function InstructorDashboard() {
       });
 
       await loadCourses();
-      setActiveTab('courses');
+      const newCourseId = data.course?.id || data.id;
+
+      if (newCourseId) {
+        setEditingCourseId(newCourseId);
+      } else {
+        setActiveTab('courses');
+      }
     } catch (error) {
       console.error(error);
       toast.error('Network error while creating course');

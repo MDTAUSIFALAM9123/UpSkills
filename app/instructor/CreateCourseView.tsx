@@ -1,6 +1,5 @@
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
 import { FormField, PageHeader } from './dashboard-ui';
 
 function CreateCourseView({

@@ -18,35 +18,55 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ message: 'Only admin can export database' }, { status: 403 });
     }
 
-    // 2. Fetch all selected tables
+    // 2. Fetch all 23 database models
     const [
       users,
+      coachings,
       courses,
       sections,
       lessons,
-      enrollments,
-      payments,
-      coachings,
       coupons,
-      notifications,
-      certificates,
+      enrollments,
+      couponUsages,
+      progresses,
+      notes,
+      wishlists,
       reviews,
+      quizzes,
+      quizQuestions,
+      quizOptions,
       quizAttempts,
+      quizAnswers,
+      assignments,
       assignmentSubmissions,
+      payments,
+      certificates,
+      announcements,
+      notifications,
     ] = await Promise.all([
       prisma.user.findMany(),
+      prisma.coaching.findMany(),
       prisma.course.findMany(),
       prisma.section.findMany(),
       prisma.lesson.findMany(),
-      prisma.enrollment.findMany(),
-      prisma.payment.findMany(),
-      prisma.coaching.findMany(),
       prisma.coupon.findMany(),
-      prisma.notification.findMany(),
-      prisma.certificate.findMany(),
+      prisma.enrollment.findMany(),
+      prisma.couponUsage.findMany(),
+      prisma.progress.findMany(),
+      prisma.note.findMany(),
+      prisma.wishlist.findMany(),
       prisma.review.findMany(),
+      prisma.quiz.findMany(),
+      prisma.quizQuestion.findMany(),
+      prisma.quizOption.findMany(),
       prisma.quizAttempt.findMany(),
+      prisma.quizAnswer.findMany(),
+      prisma.assignment.findMany(),
       prisma.assignmentSubmission.findMany(),
+      prisma.payment.findMany(),
+      prisma.certificate.findMany(),
+      prisma.announcement.findMany(),
+      prisma.notification.findMany(),
     ]);
 
     // 3. Create India date and time
@@ -80,29 +100,42 @@ export async function GET(req: NextRequest) {
       .format(now)
       .replace(/:/g, '-');
 
-    // 4. Prepare backup data
+    // 4. Prepare all database tables
     const tables = {
       users,
+      coachings,
       courses,
       sections,
       lessons,
-      enrollments,
-      payments,
-      coachings,
       coupons,
-      notifications,
-      certificates,
+      enrollments,
+      couponUsages,
+      progresses,
+      notes,
+      wishlists,
       reviews,
+      quizzes,
+      quizQuestions,
+      quizOptions,
       quizAttempts,
+      quizAnswers,
+      assignments,
       assignmentSubmissions,
+      payments,
+      certificates,
+      announcements,
+      notifications,
     };
 
+    // 5. Calculate total records
     const totalRecords = Object.values(tables).reduce((total, rows) => total + rows.length, 0);
 
+    // 6. Prepare backup object
     const backup = {
       application: 'UpSkills',
       database: 'UpSkills',
-      backupType: 'SELECTED_TABLES',
+      backupType: 'FULL_DATABASE',
+      backupVersion: 2,
       exportedAt: now.toISOString(),
       exportedAtIndia: dateTime,
       timezone: 'Asia/Kolkata',
@@ -111,29 +144,34 @@ export async function GET(req: NextRequest) {
       tables,
     };
 
-    // 5. Convert data to JSON
+    // 7. Convert data into JSON
     const json = JSON.stringify(
       backup,
       (_key, value) => (typeof value === 'bigint' ? value.toString() : value),
       2
     );
 
-    // 6. Download filename
-    const fileName = `upskills-database-backup-${timestamp}_${time}.json`;
+    // 8. Generate backup filename
+    const fileName = `upskills-full-database-backup-${timestamp}_${time}.json`;
 
+    // 9. Download JSON backup
     return new NextResponse(json, {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Content-Disposition': `attachment; filename="${fileName}"`,
-        'Cache-Control': 'no-store',
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        Pragma: 'no-cache',
       },
     });
   } catch (error) {
-    console.error('Database export failed:', error);
+    console.error('Full database export failed:', error);
 
     return NextResponse.json(
-      { message: 'Database backup failed. Please try again.' },
+      {
+        success: false,
+        message: 'Database backup failed. Please try again.',
+      },
       { status: 500 }
     );
   }

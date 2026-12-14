@@ -42,7 +42,7 @@ export default function FloatingContact() {
         }`}
       >
         {/* Call Now */}
-        <a
+        {/* <a
           href={`tel:+${phoneNumber}`}
           className="group flex items-center gap-4 rounded-full border border-white/10 bg-[#1E1B4B] py-3 pr-4 pl-6 text-white shadow-xl shadow-purple-950/20 transition-all duration-300 hover:-translate-x-1"
         >
@@ -54,14 +54,14 @@ export default function FloatingContact() {
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-600 transition-colors group-hover:bg-purple-500">
             <Phone size={20} />
           </div>
-        </a>
+        </a> */}
 
         {/* WhatsApp */}
         <a
           href={`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-center gap-4 rounded-full border border-white/10 bg-[#1E1B4B] py-3 pr-4 pl-6 text-white shadow-xl shadow-purple-950/20 transition-all duration-300 hover:-translate-x-1"
+          className="group flex items-center gap-4 rounded-full border border-white/10 bg-[#1E1B4B] py-2.5 pr-3 pl-5 text-white shadow-xl shadow-purple-950/20 transition-all duration-300 hover:-translate-x-1"
         >
           <div className="text-left">
             <p className="text-sm font-bold">Connect On</p>

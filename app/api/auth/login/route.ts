@@ -38,6 +38,14 @@ export async function POST(req: Request) {
       );
     }
 
+    // Student approval check
+    if (user.role === 'STUDENT' && !user.isApproved) {
+      return NextResponse.json(
+        { message: 'Your account has been deactivated. Please contact the administration to reactivate your account.' },
+        { status: 403 }
+      );
+    } 
+    
     // Instructor approval check
     if (user.role === 'INSTRUCTOR' && !user.isApproved) {
       return NextResponse.json(

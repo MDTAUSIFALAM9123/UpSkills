@@ -37,7 +37,21 @@ export async function GET(req: NextRequest, context: { params: Promise<{ id: str
     if (user) {
       const enrollment = await prisma.enrollment.findUnique({
         where: { userId_courseId: { userId: user.id, courseId: id } },
+        select: {
+          id: true,
+          isActive: true,
+        },
       });
+      // Block inactive enrollment
+      if (enrollment && !enrollment.isActive) {
+        return NextResponse.json(
+          {
+            message: 'Your access to this course has been deactivated by admin.',
+            deactivated: true,
+          },
+          { status: 403 }
+        );
+      }
       isEnrolled = Boolean(enrollment);
 
       userReview = await prisma.review.findUnique({

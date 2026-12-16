@@ -800,6 +800,7 @@ export default function AdminDashboard() {
 
               <Reveal delay={280}>
                 <CourseEnrollmentTable courses={courses} />
+                <EnrollmentAccessManager />
               </Reveal>
             </SimpleSection>
           )}
@@ -2345,6 +2346,289 @@ function MetricBox({
         <AnimatedNumber value={value} />
       </div>
       <div className="mt-1 text-xs font-bold tracking-wide text-slate-400 uppercase">{label}</div>
+    </div>
+  );
+}
+
+interface EnrollmentItem {
+  id: string;
+  isActive: boolean;
+  createdAt: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  course: {
+    id: string;
+    title: string;
+  };
+}
+
+function EnrollmentAccessManager() {
+  const [enrollments, setEnrollments] = useState<EnrollmentItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('ALL');
+  const [updating, setUpdating] = useState(false);
+
+  const loadEnrollments = async () => {
+    try {
+      setLoading(true);
+
+      const res = await fetch('/api/admin/enrollments', {
+        credentials: 'include',
+        cache: 'no-store',
+      });
+
+      if (!res.ok) throw new Error('Failed to load enrollments');
+
+      const data = await res.json();
+      setEnrollments(Array.isArray(data) ? data : []);
+    } catch (error) {
+      toast.error('Unable to load enrollments');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadEnrollments();
+  }, []);
+
+  const updateStatus = async (item: EnrollmentItem) => {
+    if (updating) return;
+
+    try {
+      setUpdating(true);
+
+      const nextStatus = !item.isActive;
+
+      const res = await fetch(`/api/admin/enrollments/${item.id}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          isActive: nextStatus,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || 'Status update failed');
+      }
+
+      setEnrollments(prev =>
+        prev.map(enrollment =>
+          enrollment.id === item.id ? { ...enrollment, isActive: nextStatus } : enrollment
+        )
+      );
+
+      toast.success(
+        data.message || `Course enrollment ${nextStatus ? 'activated' : 'deactivated'}`
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Something went wrong');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const activeCount = enrollments.filter(e => e.isActive).length;
+  const inactiveCount = enrollments.length - activeCount;
+
+  const filtered = enrollments.filter(item => {
+    const query = search.trim().toLowerCase();
+
+    const matchesSearch =
+      item.user.name.toLowerCase().includes(query) ||
+      item.user.email.toLowerCase().includes(query) ||
+      item.course.title.toLowerCase().includes(query);
+
+    const matchesFilter =
+      filter === 'ALL' ||
+      (filter === 'ACTIVE' && item.isActive) ||
+      (filter === 'INACTIVE' && !item.isActive);
+
+    return matchesSearch && matchesFilter;
+  });
+
+  return (
+    <div className="mt-5 space-y-5">
+      {/* Statistics
+      <div className="grid gap-4 sm:grid-cols-3">
+        <MetricBox label="Total Enrollments" value={enrollments.length} icon={GraduationCap} />
+
+        <MetricBox label="Active Access" value={activeCount} icon={CheckCircle2} />
+
+        <MetricBox label="Inactive Access" value={inactiveCount} icon={XCircle} />
+      </div> */}
+
+      {/* Enrollment Table */}
+      <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
+        {/* Toolbar */}
+        <div className="flex flex-col gap-4 border-b border-slate-100 p-5 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h3 className="font-bold text-slate-800">Student Course Enrollments</h3>
+            <p className="mt-1 text-xs text-slate-400">
+              Control individual student course permissions.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="relative">
+              <Search
+                size={16}
+                className="absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"
+              />
+
+              <input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="Search student or course..."
+                className="h-10 w-full rounded-xl border border-slate-100 bg-slate-50 pr-3 pl-9 text-xs transition outline-none focus:border-violet-300 focus:ring-4 focus:ring-violet-50 sm:w-60"
+              />
+            </div>
+
+            <select
+              value={filter}
+              onChange={e => setFilter(e.target.value)}
+              className="h-10 rounded-xl border border-slate-100 bg-slate-50 px-3 text-xs font-semibold text-slate-600 outline-none focus:border-violet-300"
+            >
+              <option value="ALL">All Status</option>
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={loadEnrollments}
+              disabled={loading}
+              className="h-10 rounded-xl bg-violet-50 px-4 text-xs font-bold text-violet-700 transition hover:bg-violet-100 disabled:opacity-50"
+            >
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        {/* Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[850px] text-sm">
+            <thead className="bg-slate-50 text-left text-[11px] font-bold tracking-wide text-slate-400 uppercase">
+              <tr>
+                <th className="px-5 py-4">Student</th>
+                <th className="px-5 py-4">Course</th>
+                <th className="px-5 py-4">Enrollment Date</th>
+                <th className="px-5 py-4">Access Status</th>
+                <th className="px-5 py-4 text-right">Action</th>
+              </tr>
+            </thead>
+
+            <tbody className="divide-y divide-slate-50">
+              {loading ? (
+                <tr>
+                  <td colSpan={5} className="px-5 py-16 text-center text-slate-400">
+                    Loading enrollments...
+                  </td>
+                </tr>
+              ) : filtered.length > 0 ? (
+                filtered.map((item, i) => (
+                  <tr
+                    key={item.id}
+                    className="ud-slide transition hover:bg-violet-50/30"
+                    style={{ animationDelay: `${Math.min(i, 10) * 35}ms` }}
+                  >
+                    {/* Student */}
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <Avatar name={item.user.name} />
+
+                        <div>
+                          <p className="font-bold text-slate-700">{item.user.name}</p>
+                          <p className="mt-0.5 text-xs text-slate-400">{item.user.email}</p>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Course */}
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-2">
+                        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-violet-50 text-violet-600">
+                          <BookOpen size={17} />
+                        </div>
+
+                        <span className="font-semibold text-slate-700">{item.course.title}</span>
+                      </div>
+                    </td>
+
+                    {/* Date */}
+                    <td className="px-5 py-4 text-xs whitespace-nowrap text-slate-500">
+                      {new Date(item.createdAt).toLocaleDateString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </td>
+
+                    {/* Status */}
+                    <td className="px-5 py-4">
+                      <StatusBadge
+                        label={item.isActive ? 'Active' : 'Inactive'}
+                        tone={item.isActive ? 'green' : 'red'}
+                      />
+                    </td>
+
+                    <td className="px-5 py-4 text-right">
+                      <button
+                        type="button"
+                        onClick={() => updateStatus(item)}
+                        disabled={updating}
+                        className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
+                          item.isActive
+                            ? 'bg-red-50 text-red-600 hover:bg-red-100'
+                            : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                        }`}
+                      >
+                        {item.isActive ? (
+                          <>
+                            <XCircle size={14} />
+                            Deactivate
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle2 size={14} />
+                            Activate
+                          </>
+                        )}
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={5} className="px-5 py-16 text-center">
+                    <GraduationCap size={35} className="mx-auto mb-3 text-slate-300" />
+                    <p className="font-bold text-slate-600">No enrollments found</p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      Try changing your search or filter.
+                    </p>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
+          <p className="text-xs text-slate-400">
+            Showing {filtered.length} of {enrollments.length} enrollments
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

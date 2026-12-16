@@ -403,10 +403,20 @@ export default function StudentDashboardPage() {
     setOpeningKey(key);
 
     try {
-      const res = await fetch(`/api/courses/${enrollment.course.id}`, { credentials: 'include' });
+      const res = await fetch(`/api/courses/${enrollment.course.id}`, {
+        credentials: 'include',
+      });
 
-      if (res.status === 401 || res.status === 403) {
+      if (res.status === 401) {
         router.push('/login');
+        return;
+      }
+
+      if (res.status === 403) {
+        const errorData = await res.json().catch(() => ({}));
+        toast.error(
+          errorData.message || 'Your access to this course has been deactivated by admin.'
+        );
         return;
       }
 
@@ -443,8 +453,16 @@ export default function StudentDashboardPage() {
         credentials: 'include',
       });
 
-      if (lessonRes.status === 401 || lessonRes.status === 403) {
+      if (lessonRes.status === 401) {
         router.push('/login');
+        return;
+      }
+
+      if (lessonRes.status === 403) {
+        const errorData = await lessonRes.json().catch(() => ({}));
+        toast.error(
+          errorData.message || 'Your access to this course has been deactivated by admin.'
+        );
         return;
       }
 

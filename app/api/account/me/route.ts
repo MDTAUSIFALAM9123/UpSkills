@@ -28,29 +28,13 @@ export async function GET(req: NextRequest) {
         name: true,
         phone: true,
         role: true,
-        isApproved: true,
       },
     });
 
     if (!user) {
       return NextResponse.json({ loggedIn: false }, { status: 401 });
     }
-    // Check student approval status
-    if (user.role === 'STUDENT' && user.isApproved === false) {
-      const response = NextResponse.json(
-        {
-          loggedIn: false,
-          deactivated: true,
-          message: 'Your account is deactivated. Please contact administrator.',
-        },
-        { status: 403 }
-      );
 
-      // Delete authentication token
-      response.cookies.delete('token');
-
-      return response;
-    }
     return NextResponse.json({
       loggedIn: true,
       ...user,

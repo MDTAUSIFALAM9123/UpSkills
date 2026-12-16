@@ -5,6 +5,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { ChevronDown, Shield, Menu, X, SlidersHorizontal, Search } from 'lucide-react';
 import NotificationBell from './notifications/NotificationBell';
+import toast from 'react-hot-toast';
 
 export default function Header() {
   const router = useRouter();
@@ -44,7 +45,10 @@ export default function Header() {
       });
 
       const data = await res.json();
-
+      if (data.deactivated) {
+        toast.error(data.message);
+        return;
+      }
       setIsLoggedIn(Boolean(data?.loggedIn));
       setIsAdmin(data?.role?.toUpperCase() === 'ADMIN');
       setIsInstructor(data?.role?.toUpperCase() === 'INSTRUCTOR');

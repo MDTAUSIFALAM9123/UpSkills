@@ -54,8 +54,8 @@ export default function Footer() {
               <Image
                 src="/Logo.png"
                 alt="UpSkills Logo"
-                width={150}
-                height={65}
+                width={300}
+                height={130}
                 className="h-auto w-[145px] object-contain"
               />
             </Link>

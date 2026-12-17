@@ -18,6 +18,7 @@ import {
   CircleDollarSign,
   Clock3,
   CreditCard,
+  Database,
   Download,
   Eye,
   EyeOff,
@@ -41,6 +42,7 @@ import PaymentHistory from './PaymentHistory';
 import NotificationBell from '../components/notifications/NotificationBell';
 import NotificationComposer from '../components/notifications/NotificationComposer';
 import CoachingCouponManagement from './CoachingCouponManagement';
+import DatabaseRestorePage from './DatabaseRestorePage';
 
 interface User {
   id: string;
@@ -84,6 +86,7 @@ type DashboardSection =
   | 'payments'
   | 'coaching-coupons'
   | 'reports'
+  | 'database-restore'
   | 'financials';
 // | 'settings';
 
@@ -102,7 +105,11 @@ const navItems: {
   { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'payments', label: 'Payments', icon: CreditCard },
   { id: 'financials', label: 'Financials', icon: CircleDollarSign },
-
+  {
+    id: 'database-restore',
+    label: 'Database Restore',
+    icon: Database,
+  },
   { id: 'reports', label: 'Reports & Analytics', icon: Activity },
   // { id: 'settings', label: 'Platform Settings', icon: Settings },
 ];
@@ -923,6 +930,12 @@ export default function AdminDashboard() {
                 </Reveal>
               </div>
             </SimpleSection>
+          )}
+
+          {activeSection === 'database-restore' && (
+            <Reveal delay={140}>
+              <DatabaseRestorePage />
+            </Reveal>
           )}
 
           {/* {activeSection === 'settings' && (
